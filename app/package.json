@@ -1,0 +1,18 @@
+{
+  "name": "caption-fx",
+  "version": "1.0.0",
+  "description": "Caption Fx: animated captions for Premiere Pro",
+  "private": true,
+  "updates": "https://github.com/Sri2091/Caption-Fx/releases/latest/download/latest.json",
+  "runtime": 3,
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "type": "module",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}

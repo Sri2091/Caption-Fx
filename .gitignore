@@ -1,0 +1,18 @@
+# made by installer/build.mjs: goes on a release, not in the code
+dist/
+installer/.cache/
+*.exe
+node_modules/
+# programs and models of a PC that runs from the code
+app/runtime/
+models/
+# python
+__pycache__/
+*.pyc
+.venv/
+# secrets and logs
+.env
+*.key
+*.pem
+*.log
+Thumbs.db

@@ -1,0 +1,106 @@
+/* Caption Fx panel — v2 design (design/project/Panel2.dc.html): a launcher for the Studio */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: #0a0a0b; color: #f2f2f3; font: 13px/1.4 Inter, "Segoe UI", system-ui, sans-serif;
+  padding: 16px; display: flex; flex-direction: column; gap: 20px; overflow-x: hidden; overflow-y: auto; user-select: none;
+}
+button { font: inherit; color: #f2f2f3; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; }
+
+header { display: flex; align-items: center; gap: 12px; flex: none; }
+.logo { display: block; height: 12px; margin-right: auto; flex: none; }   /* logo.svg: outlines, so it needs no font */
+.hdrR { display: flex; align-items: center; gap: 10px; }
+/* the server's switch: #dot is its track, with the knob in it */
+.srv { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0; background: none; border: 0; font-size: 12px; color: #c6c6cc; white-space: nowrap; }
+.srv:hover:not(:disabled), .again:hover:not(:disabled) { color: #fff; }
+.srv:disabled { opacity: 1; }
+.dot { position: relative; width: 30px; height: 16px; border-radius: 8px; background: #3a3a40; flex: none; transition: background .15s; }
+.dot::after { content: ''; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #c6c6cc; transition: transform .15s; }
+.dot.on { background: #8fc9a3; }
+.dot.on::after { transform: translateX(14px); background: #0a0a0b; }
+.dot.starting { background: #e2b45a; }
+.dot.starting::after { transform: translateX(7px); background: #0a0a0b; }
+.again { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; background: none; border: 0; color: #8b8b93; flex: none; }
+@media (max-width: 330px) { #srvText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .hdrR { gap: 4px; } }      /* a narrow panel: the switch alone, its words only for screen readers */
+.chip { font-size: 12px; height: 36px; padding: 0 10px; white-space: nowrap; flex: none; color: #c6c6cc; background: #18181b; border: 1px solid #2a2a2e; border-radius: 0; }
+.chip:hover { border-color: #4a4a52; }
+
+main { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 20px; }   /* never shrinks below its content: docked short, the panel scrolls instead of cutting it off */
+main > * { flex: none; }
+.seq { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-bottom: 8px; min-width: 0; }
+.seq h1 { margin: 0; max-width: 100%; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -.01em; color: #7a8ba7; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.seq h1 svg { flex: none; }
+.seq h1 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#seqMeta { font-size: 12px; color: #8b8b93; }
+
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tile { height: clamp(104px, 22vh, 160px); background: #0f0f10; border: 1px solid #2a2a2e; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 8px; }
+.tile:hover:not(:disabled) { border-color: #7a8ba7; }
+.open { white-space: nowrap; }
+.tile { text-align: center; }                    /* a very narrow panel wraps tile text centred */
+.tile b { font-size: 15px; font-weight: 600; }
+.tile span { font-size: 11px; color: #8b8b93; }
+.open { display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; background: #0f0f10; border: 1px solid #2a2a2e; border-radius: 0; font-size: 14px; font-weight: 600; }
+.open:hover:not(:disabled) { border-color: #7a8ba7; }
+/* the speech models: a page of their own, or a bar while they download in the background */
+.md { flex: 1 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.mdTop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.mdTop b { font-size: 14px; font-weight: 600; }
+.mdTop span, .mdFoot { font-size: 11px; color: #8b8b93; white-space: nowrap; }
+.mdNum { font-size: 48px; line-height: 1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mdNum small { margin-left: 2px; font-size: 26px; color: #8b8b93; }
+.mdFoot { display: flex; justify-content: space-between; gap: 10px; margin-top: -6px; min-height: 16px; }
+.mdRows { border-top: 1px solid #2a2a2e; }
+.mdRow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #2a2a2e; font-size: 12px; }
+.mdRow .mark { width: 14px; flex: none; display: grid; place-items: center; color: #8fc9a3; }
+.mdRow .wait { width: 6px; height: 6px; border: 1px solid #5a5a62; border-radius: 50%; }
+.mdRow .name { flex: 1; min-width: 0; }
+.mdRow .name span { display: block; font-size: 11px; color: #8b8b93; }
+.mdRow .how { flex: none; font-size: 11px; color: #8b8b93; }
+.mdNote { margin: 0; flex: 1 0 auto; font-size: 12px; line-height: 1.5; color: #a0a0a8; user-select: text; overflow-wrap: anywhere; }
+.mdNote.warn { color: #e2b45a; }
+.mdNote.bad { color: #f08c82; }
+.mdFile { align-self: flex-start; padding: 0; background: none; border: 0; font-size: 12px; color: #c6c6cc; text-decoration: underline; }
+.mdFile:hover { color: #fff; }
+.md .upBtns { position: sticky; bottom: 0; background: #0a0a0b; }          /* always in reach where the panel is docked short */
+#mdBar { position: relative; flex: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 36px; padding: 0 12px; background: #0f0f10; border: 1px solid #2a2a2e; border-radius: 0; font-size: 12px; white-space: nowrap; }
+#mdBar:hover { border-color: #4a4a52; }
+#mdBar b { font-weight: 600; }
+#mdBar span { color: #8b8b93; }
+#mdBar i { position: absolute; left: 0; bottom: 0; height: 2px; background: #7a8ba7; }
+.bar { width: 100%; height: 4px; background: #2a2a2e; }
+.bar i { display: block; height: 100%; width: 0; background: #7a8ba7; transition: width .2s; }
+.status { font-size: 11px; color: #8b8b93; text-align: center; min-height: 16px; }
+
+#version { align-self: center; flex: none; margin: -8px 0 -4px; padding: 2px 8px; background: none; border: 0; font-size: 11px; color: #8b8b93; }
+#version:hover { color: #c6c6cc; }
+
+/* updates: red, the same as in Cut-Fx */
+[hidden] { display: none !important; }
+@keyframes cfxSpin { to { transform: rotate(360deg); } }
+.spin { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1.5px solid #3a3a40; border-top-color: #f2f2f3; animation: cfxSpin .7s linear infinite; }
+#boot { position: fixed; inset: 0; z-index: 5; background: #0a0a0b; display: flex; align-items: center; justify-content: center; gap: 10px; color: #a0a0a8; }
+#upBar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 36px; padding: 0 12px; background: #934b48; border: 0; border-radius: 0; font-size: 12px; white-space: nowrap; }
+#upBar:hover { background: #a45854; }
+#upBar b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+#upVeil { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 16px; background: rgba(10,10,11,.72); overflow-y: auto; }
+.upBox { width: 100%; max-width: 340px; min-height: 268px; display: flex; flex-direction: column; padding: 16px; background: #0f0f10; border: 1px solid #2a2a2e; border-top: 3px solid #a45854; box-shadow: 0 16px 48px rgba(0,0,0,.6); }
+.upTop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.upTop b { font-size: 14px; font-weight: 600; }
+.upTop span { font-size: 11px; color: #8b8b93; white-space: nowrap; }
+.upNum { margin: 16px 0 12px; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.upNum small { margin-left: 2px; font-size: 24px; color: #8b8b93; }
+.upText { flex: 1 0 auto; margin-bottom: 16px; font-size: 12px; line-height: 1.5; color: #a0a0a8; overflow-wrap: anywhere; }
+.upText ul { margin: 0 0 8px; padding: 0 0 0 16px; color: #f2f2f3; }
+.upText ul:empty { display: none; }
+.upText li::marker { color: #a45854; }
+.upText p { margin: 0; user-select: text; }
+.upBox .bar { margin: 20px 0; }                  /* as high as the buttons it replaces: the box keeps its size */
+.upBox .bar i { background: #a45854; }
+.upBtns { display: flex; gap: 8px; }
+.upBtns .chip { flex: 1; height: 44px; }
+.upBtns .go { flex: 1.6; background: #e2e6ee; border-color: #e2e6ee; color: #0a0a0b; font-size: 13px; font-weight: 600; }
+.upBtns .go:hover { background: #fff; border-color: #fff; }
+#toast { z-index: 6; position: fixed; left: 12px; right: 12px; bottom: 12px; padding: 9px 12px; background: #18181b; border: 1px solid #4a4a52; font-size: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.5); }

@@ -1,0 +1,15 @@
+{
+  "whisper": {
+    "url": "https://huggingface.co/Sri2901/caption-fx-models/resolve/425d9a9c9dc7d63c31620d830f8ca584eec4ab04/ggml-large-v3.bin",
+    "size": 3095033483,
+    "sha256": "64d182b440b98d5203c4f9bd541544d84c605196c4f7b845dfa11fb23594d1e2",
+    "to": "models/ggml-large-v3.bin"
+  },
+  "nvidia": {
+    "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-win-cuda-11.8.0-x64.zip",
+    "size": 766166703,
+    "sha256": "0ac127220f4f2f97b93a183327a67d177cdbd8c755f0d5c91b56fda7196eff77",
+    "to": "tools/whisper-nvidia",
+    "unzip": { "folder": "Release", "size": 1340000000, "files": ["whisper-cli.exe", "whisper.dll", "ggml.dll", "ggml-base.dll", "ggml-cpu-*.dll", "ggml-cuda.dll", "cudart64_110.dll", "cublas64_11.dll", "cublasLt64_11.dll"] }
+  }
+}

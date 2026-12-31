@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caption Fx · Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div id="app">
+
+<header id="top" class="panel">
+  <button id="backBtn" class="ib" style="width:36px;height:36px" title="Back to Premiere (closes the Studio; your edits are saved)" aria-label="Back to Premiere">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+  </button>
+  <img class="logo" src="logo.svg" alt="Caption Fx" draggable="false">
+  <div class="grow"></div>
+  <div id="job" class="job hidden"><div class="bar"><b></b></div><span></span><button id="jobCancel" class="chip hidden" title="Stop waiting for this job and unlock the buttons">Cancel</button></div>
+  <div id="other" class="other hidden"><span></span><button id="otherBtn" class="chip">Edit that one</button></div>
+  <button id="srtBtn" class="chip">Send as SRT</button>
+  <button id="sendBtn" class="primary"><span id="link" class="dot" role="img" aria-label="Premiere not connected"></span><span id="sendTxt">Send to Premiere</span></button>
+  <button id="closeBtn" class="closex" title="Close the Studio (your edits are saved)" aria-label="Close the Studio">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</header>
+
+<!-- LEFT: Generate / Check / Captions -->
+<section id="left" class="panel">
+  <nav class="tabs3" role="tablist" aria-label="Caption tabs">
+    <button role="tab" data-tab="generate">Generate</button>
+    <button role="tab" data-tab="check">Check</button>
+    <button role="tab" data-tab="captions">Captions</button>
+  </nav>
+
+  <div id="paneGenerate" class="pane">
+   <!-- Generate has three views: the form, Processing, and Done -->
+   <div id="genForm" class="gview">
+    <div id="genNote" class="gnote hidden">
+      <span id="gnText"></span>
+      <div id="gnBar" class="gbar"><b id="gnFill"></b></div>
+      <div class="gnbtns"><button id="gnGo" class="chip"></button><button id="gnNo" class="chip" title="Pick English in Language again to get this offer back">No thanks</button></div>
+    </div>
+    <span id="genRange" class="mono dim small">In 0:00 → Out 0:00</span>
+    <label class="frow"><span>Audio track</span><select id="genTrack"><option value="mix">All audio (mix)</option></select></label>
+    <label class="frow"><span>Language</span><select id="genLang"></select></label>
+    <label class="frow"><span>Captions in</span><select id="genScript"></select></label>
+    <div class="drops">
+      <textarea id="scriptText" class="paste" aria-label="Script" spellcheck="false"
+        placeholder="Script&#10;Paste the script here, or drop a .txt / .srt file. Optional."></textarea>
+      <textarea id="brandText" class="paste" aria-label="Brand words" spellcheck="false"
+        placeholder="Brand words&#10;Names to keep exactly, one per line or comma-separated: YouTube, WhatsApp"></textarea>
+    </div>
+    <button id="genBtn" class="big primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>
+      Generate captions
+    </button>
+    <div id="genErr" class="gerr hidden"></div>
+   </div>
+
+   <div id="genProc" class="gview hidden">
+    <div class="ghead"><b>Generating captions</b><span id="genElapsed" class="mono dim small">0:00</span></div>
+    <span id="genSub" class="dim small"></span>
+    <div class="gpct"><span id="genPct">0</span>%</div>
+    <div class="gbar"><b id="genFill"></b></div>
+    <div id="genSteps" class="gsteps"></div>
+    <button id="genCancel" class="chip big">Cancel</button>
+   </div>
+
+   <div id="genDone" class="gview hidden">
+    <div class="gdone">
+      <svg class="gtick" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.3l2.8 2.8 5.6-5.8"/></svg>
+      <b id="gdTitle">Captions ready</b>
+      <span id="gdSub"></span>
+      <span id="gdMeta" class="small"></span>
+    </div>
+    <button id="genReview" class="primary big">Check words</button>
+    <button id="genNew" class="chip big">New captions</button>
+   </div>
+  </div>
+
+  <div id="paneCheck" class="pane hidden">
+    <div class="checkHead"><span id="checkHint"></span>
+      <button id="allOk" class="okBtn" aria-pressed="false" title="Mark every word as checked"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.3l2.4 2.4 5.2-5.4"/></svg><span>All OK</span></button></div>
+    <div id="checkList" class="scroll"></div>
+    <div id="checkEmpty" class="empty hidden">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7 5.3-5.6"/></svg>
+      <b>Nothing to check yet</b>
+      <span>After Generate, words worth a listen show up here: unsure words, brand words and words not in the script.</span>
+    </div>
+  </div>
+
+  <div id="paneCaptions" class="pane hidden">
+    <div id="dotNote" class="dotNote hidden" title="Captions with a yellow dot are new or changed since the last Send"><i></i><span></span></div>
+    <div id="list" class="scroll"></div>
+  </div>
+</section>
+
+<!-- MIDDLE: Style -->
+<aside id="style" class="panel">
+  <div class="styleHead">
+    <div class="tabs2" role="tablist" aria-label="Style sections">
+      <button role="tab" data-stab="template">Template</button>
+      <button role="tab" data-stab="props">Properties</button>
+    </div>
+    <div class="grow"></div>
+    <div id="tileView" class="tileView" role="group" aria-label="Template view">
+      <button data-view="list" title="List" aria-label="List view"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M1 2h12v2H1zM1 6h12v2H1zM1 10h12v2H1z"/></svg></button>
+      <button data-view="grid" title="Grid" aria-label="Grid view"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M1 1h5v5H1zM8 1h5v5H8zM1 8h5v5H1zM8 8h5v5H8z"/></svg></button>
+    </div>
+    <button id="resetBtn" class="chip" title="Selected captions: back to the template. Nothing selected: every caption">Reset</button>
+  </div>
+  <div id="scope" class="scope"><span id="scopeTxt">Changes apply to every caption</span><button id="scopeAll" class="hidden" title="Deselect (Esc): Properties change every caption">Deselect</button></div>
+  <div id="tiles" class="spane"></div>
+  <div id="props" class="spane hidden"></div>
+  <footer class="styleFoot">
+    <span class="dim small">Words / caption</span>
+    <select id="maxWords" aria-label="Words per caption"><option value="1">Single</option><option value="2">1–2</option><option value="4">3–4</option><option value="6">5–6</option></select>
+    <div class="grow"></div>
+    <button id="rearrangeBtn" class="primary" title="Regroup every caption with this many words">Rearrange captions</button>
+  </footer>
+</aside>
+
+<!-- RIGHT: player -->
+<main id="player" class="panel">
+  <div id="stageWrap">
+    <div id="phone" class="hidden"></div>
+    <div id="stage">
+      <video id="vidA" preload="auto" playsinline></video>
+      <video id="vidB" preload="auto" playsinline></video>
+      <canvas id="over"></canvas>
+      <div id="margins" class="hidden"><i class="action"></i><i class="title"></i></div>
+      <div id="seqName" class="seqName">…</div>
+      <div id="mode" class="hidden"></div>
+      <div id="noPreview" class="hidden">
+        <span id="noPreviewMsg">No video yet: captions play over black.</span>
+        <button id="prepBtn" class="primary" title="Premiere exports a light H.264 copy of the timeline (your caption track hidden) so it plays here. Premiere is busy while it exports.">Prepare preview</button>
+      </div>
+    </div>
+    <!-- Instagram Reels on a 1080 × 1920 screen. Meta's guide: 14% free at the top, 35% at the bottom, 6% on each side.
+         .ui: what the app's own buttons and texts are on (their column on the right is not in Meta's guide), .low: the rest of the 35% -->
+    <svg id="safe" class="hidden" viewBox="0 0 1080 1920" preserveAspectRatio="none" aria-hidden="true">
+      <path class="ui" fill-rule="evenodd" d="M0 0H1080V1920H0ZM64.8 268.8V1630H880V900H1015.2V268.8Z"/>
+      <path class="low" d="M64.8 1248H880V1630H64.8Z"/><path class="line" d="M64.8 1248H880"/>
+      <g class="app">
+        <rect x="40" y="128" width="150" height="38" rx="8"/><circle cx="1005" cy="150" r="30"/>
+        <circle cx="973" cy="1129" r="33"/><circle cx="973" cy="1219" r="29"/><circle cx="973" cy="1309" r="29"/><circle cx="973" cy="1399" r="29"/><circle cx="973" cy="1498" r="29"/>
+        <rect x="40" y="1636" width="300" height="34" rx="8"/><rect x="40" y="1684" width="559" height="26" rx="8"/><rect x="40" y="1723" width="398" height="26" rx="8"/>
+        <rect x="40" y="1789" width="759" height="60" rx="30"/><circle cx="900" cy="1819" r="26"/><circle cx="1001" cy="1819" r="26"/>
+      </g>
+    </svg>
+    <button id="safeBtn" aria-pressed="false">Safe zone</button>
+  </div>
+  <div id="transport">
+    <span></span>
+    <div class="tc">
+      <button id="prevBtn" class="ib" title="Previous caption (↑)" aria-label="Previous caption"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L3 12zM20 6v12l-8-6z"/></svg></button>
+      <button id="playBtn" class="ib play" title="Play / pause (Space)" aria-label="Play"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></button>
+      <button id="nextBtn" class="ib" title="Next caption (↓)" aria-label="Next caption"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13 6v12l8-6zM4 6v12l8-6z"/></svg></button>
+      <span class="mono dim small"><span id="time">0:00.00</span><span id="dur"></span></span>
+    </div>
+    <span></span>
+  </div>
+</main>
+
+<!-- BOTTOM: timeline -->
+<footer id="timeline" class="panel">
+  <div class="tlBar">
+    <button class="ib" data-act="razor" aria-pressed="false" title="Razor: click a block to cut it (Esc or V to stop) · Ctrl+K cuts at the playhead" aria-label="Razor"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></button>
+    <button class="ib" data-act="merge" title="Join the selected caption with the next one" aria-label="Merge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6 6-6 6M20 6l-6 6 6 6"/></svg></button>
+    <button class="chip" data-act="back1" title="Move the selected caption one frame earlier">−1f</button>
+    <button class="chip" data-act="fwd1" title="Move the selected caption one frame later">+1f</button>
+    <button class="ib" data-act="delete" title="Delete the selected caption (Del) · Shift+Del: ripple delete, closes the gap on its lane" aria-label="Delete"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+    <button class="ib" data-act="undo" title="Undo (Ctrl+Z) · Redo: Ctrl+Shift+Z" aria-label="Undo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="ib" data-act="add" title="New caption: an empty 3 s text block at the playhead, on the first free lane" aria-label="New caption"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6V4h11v2M8.5 4v15M6 19h5"/><path d="M18 11v8M14 15h8"/></svg></button>
+    <span class="sep"></span>
+    <button class="ib" data-act="snap" aria-pressed="true" title="Snapping (S): blocks snap to the playhead and to other blocks' edges" aria-label="Snapping"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v8a6 6 0 0 0 12 0V4"/><path d="M6 4h4v8a2 2 0 0 0 4 0V4h4"/></svg></button>
+    <button class="ib" data-act="lane" title="Add a text lane on top · drag a block above the top lane to make one · × on an empty top lane removes it" aria-label="Add lane"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M12 3v7M8.5 6.5h7"/></svg></button>
+    <span class="sep"></span>
+    <span class="lbl">Timeline</span>
+    <div class="grow"></div>
+    <button id="zoomOut" class="ib" title="Zoom out (−)" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+    <button id="zoomIn" class="ib" title="Zoom in (+) · Ctrl+wheel · double-click empty space to fit" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+  <canvas id="tl"></canvas>
+</footer>
+
+</div>
+<div id="toast" class="hidden"></div>
+<div id="blocker" class="hidden"><div><p id="blockMsg"></p></div></div>
+<!-- covers the Studio until the video is ready (studio.js, loading screen); behind the blocker's messages -->
+<div id="loading">
+  <img class="logo" src="logo.svg" alt="Caption Fx" draggable="false">
+  <i class="ring" aria-hidden="true"></i>
+  <b id="loadTitle" role="status">Opening the Studio</b>
+  <span id="loadTime" class="mono dim"></span>
+  <p id="loadSub" class="dim"></p>
+  <button id="loadSkip" class="chip hidden" title="Go to the Studio now. Premiere goes on encoding; the video appears when it is done.">Open without the video</button>
+</div>
+<script type="module" src="studio.js"></script>
+</body>
+</html>

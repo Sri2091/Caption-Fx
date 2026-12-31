@@ -1,0 +1,84 @@
+# A commit whose title starts with a new version is released, and every installed copy is offered it:
+#   1.0.1 Fix caption timing    only the last number went up: a red bar, which people can put off
+#   1.1.0 New templates         anything else: it has to be installed
+# Any other title ("Update README") releases nothing. app/package.json, app/package-lock.json and CHANGELOG.md need the same
+# version. When a check or a test fails nothing is released, and people keep the version they have.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+concurrency: release
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Is it a new version?
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: check
+        run: node installer/release.mjs check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  build:
+    name: Test and build
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.13.1 # this node.exe goes into the installer
+      - run: npm ci
+        working-directory: app
+      - name: Get ffmpeg
+        shell: bash
+        run: |
+          node installer/build.mjs --fetch
+          cygpath -w "$PWD/installer/.cache/ffmpeg/bin" >> "$GITHUB_PATH"
+      - name: Test
+        run: node --test --test-force-exit --test-concurrency=2 "test/*.test.mjs"
+        working-directory: app
+      - run: node installer/build.mjs --out dist
+      - name: Install it once, to see that it runs
+        shell: pwsh
+        run: |
+          $home_ = "$env:RUNNER_TEMP\Caption Fx"
+          $p = Start-Process (Get-Item dist\CaptionFx-Setup-*.exe).FullName -ArgumentList '/S', '/NOREG', "`"/DIR=$home_`"", "`"/EXT=$env:RUNNER_TEMP\ext`"" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The setup ended with $($p.ExitCode)." }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: dist
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          node installer/release.mjs notes > notes.md
+          gh release create "v$VERSION" "dist/CaptionFx-Setup-$VERSION.exe" "dist/caption-fx-app-$VERSION.zip" dist/latest.json \
+            --title "Caption Fx $VERSION" --notes-file notes.md --target "$GITHUB_SHA" --latest
